@@ -1,0 +1,32 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# secrets
+.env
+
+# runtime data (crops, uploads, old SQLite DB, process lock)
+data/
+*.sqlite3*
+*.db
+
+# model weights + demo archive (large; copied in, not versioned)
+*.pt
+*.onnx
+member1_outputs.zip
+
+# frontend
+frontend/node_modules/
+frontend/dist/
+*.log
+
+# streamer kit: local binaries + videos
+streamer/mediamtx.exe
+streamer/videos/
+streamer/*.key
+streamer/*.crt
+
+# generated
+frontend/openapi.json

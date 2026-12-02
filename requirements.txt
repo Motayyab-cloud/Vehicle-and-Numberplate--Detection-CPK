@@ -1,0 +1,9 @@
+# AI core (kst/). CPU builds of torch / onnxruntime come in through ultralytics and
+# rapidocr; for the NVIDIA GPU builds follow the steps at the top of requirements-gpu.txt.
+numpy
+onnxruntime
+opencv-python-headless
+pillow
+ultralytics
+rapidocr_onnxruntime
+fast-alpr[onnx]

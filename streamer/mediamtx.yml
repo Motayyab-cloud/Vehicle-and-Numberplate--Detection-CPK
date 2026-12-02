@@ -1,0 +1,43 @@
+# MediaMTX config for Laptop S (the "camera"). Put mediamtx.exe next to this file and
+# the prepared video at videos/cctv.mp4 (see prepare_video.ps1), then run start_streamer.ps1.
+#
+# Each path loops a file forever as a live RTSP stream. MediaMTX starts FFmpeg itself
+# (runOnInit) and restarts it if it dies (runOnInitRestart), so the KST laptop just sees a
+# camera that briefly drops and comes back.
+
+logLevel: info
+
+# Control API: only this laptop (the Streamer API reads it). Never expose it on the LAN.
+api: yes
+apiAddress: 127.0.0.1:9997
+
+rtsp: yes
+rtspTransports: [tcp]          # TCP only: no lost UDP packets / grey frames on Wi-Fi
+rtspAddress: :8554
+
+webrtc: yes                    # optional raw-video pane in a browser (Phase 6)
+webrtcAddress: :8889
+webrtcLocalUDPAddress: :8189
+
+rtmp: no
+hls: no
+srt: no
+moq: no                        # MediaMTX >= 1.21 enables MoQ (:8892) by default
+
+paths:
+  cctv:
+    # -re: real-time speed (25 fps), -stream_loop -1: loop forever, +genpts: continuous
+    # timestamps across loops, -c copy: no re-encode (prepare_video.ps1 did that once).
+    runOnInit: >-
+      ffmpeg -hide_banner -loglevel error -re -stream_loop -1 -fflags +genpts
+      -i videos/cctv.mp4 -c copy -an -f rtsp -rtsp_transport tcp
+      rtsp://127.0.0.1:$RTSP_PORT/$MTX_PATH
+    runOnInitRestart: yes
+
+  # A second camera: copy the block above with another name and video file, e.g.
+  # junction:
+  #   runOnInit: >-
+  #     ffmpeg -hide_banner -loglevel error -re -stream_loop -1 -fflags +genpts
+  #     -i videos/junction.mp4 -c copy -an -f rtsp -rtsp_transport tcp
+  #     rtsp://127.0.0.1:$RTSP_PORT/$MTX_PATH
+  #   runOnInitRestart: yes

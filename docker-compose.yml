@@ -1,0 +1,31 @@
+# PostgreSQL for KST. Only the database runs in Docker; the backend runs natively on
+# Windows for direct CUDA access.
+#   docker compose up -d db                 # start
+#   docker compose --profile tools up -d    # + pgAdmin at http://127.0.0.1:5050
+services:
+  db:
+    image: postgres:16
+    container_name: kst-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kst
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    # local only, never on the LAN. POSTGRES_PORT: host port (5433 if a native
+    # PostgreSQL already uses 5432); keep DATABASE_URL in .env on the same port.
+    ports: ["127.0.0.1:${POSTGRES_PORT:-5432}:5432"]
+    volumes: [kst_pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d kst"]
+      interval: 5s
+      retries: 10
+  pgadmin:                                  # optional, dev only
+    image: dpage/pgadmin4
+    profiles: ["tools"]
+    ports: ["127.0.0.1:5050:80"]
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@example.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-change-me}
+    depends_on: [db]
+volumes:
+  kst_pgdata:
